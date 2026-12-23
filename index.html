@@ -1,765 +1,413 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Telomara</title>
-<meta name="description" content="Telomara is an on-premise Augmented Review Assistant that flags potential gaps in batch records and qualification documents so your reviewers can decide faster. Humans retain GxP authority.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-  :root {
-    /* --- BRAND COLORS --- */
-    --brand-blue: #0A192F; /* Deep Company Blue Background */
-    --brand-text: #F8FAFC; 
-    --brand-accent: #38BDF8; 
-    
-    --ink: #10161F;
-    --ink-soft: #374151;
-    --paper: #F7F8F6;
-    --verify: #2E8B57;
-    --verify-bg: #E9F4EE;
-    --flag: #B5551E;
-    --flag-bg: #FBEDE2;
-    --line: #DFE3E8;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telomara — On-Premise Regulatory &amp; GMP Document Pre-Review</title>
+  <meta name="description" content="Telomara is an on-premise pre-review tool for Life Sciences GMP QA. It maps batch records, SOPs, CAPA, deviation, and OOS documents to Revised Schedule M, CDSCO, WHO-GMP, 21 CFR 211, EU GMP, and EU MDR clauses, then flags gaps for a qualified human reviewer.">
+  <link rel="canonical" href="https://www.telomara.com/">
+  <meta property="og:title" content="Telomara — On-Premise Regulatory &amp; GMP Document Pre-Review">
+  <meta property="og:description" content="Catch batch record, SOP, and CAPA gaps before audit. On-premise pre-review mapped to Revised Schedule M, CDSCO, WHO-GMP, 21 CFR 211, EU GMP, and EU MDR. Humans retain full GxP authority.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.telomara.com/">
+  <meta property="og:image" content="https://www.telomara.com/Telomara.jpeg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Telomara — On-Premise Regulatory &amp; GMP Document Pre-Review">
+  <meta name="twitter:description" content="On-premise GMP document pre-review for Revised Schedule M, CDSCO, WHO-GMP, 21 CFR 211, EU GMP, and EU MDR. Deterministic flags. Human QA decides.">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script>
+    (function () {
+      try {
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var force = window.location.search.indexOf("intro=1") !== -1;
+        var seen = sessionStorage.getItem("telomara_intro_seen");
+        if (!reduced && (force || !seen)) {
+          document.documentElement.classList.add("intro-pending");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Telomara Private Limited",
+    "alternateName": "Telomara",
+    "url": "https://www.telomara.com",
+    "logo": "https://www.telomara.com/Telomara.jpeg",
+    "email": "founders@telomara.com",
+    "sameAs": [
+      "https://www.linkedin.com/company/telomara/"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "A.V.S. Compound, Ejipura, No.472/7, Balaji Arcade, Koramangala VI Bk",
+      "addressLocality": "Bengaluru",
+      "addressRegion": "Karnataka",
+      "postalCode": "560095",
+      "addressCountry": "IN"
+    }
   }
-  
-  * { box-sizing: border-box; }
-  
-  body {
-    background-color: var(--brand-blue);
-    color: var(--brand-text);
-    font-family: 'Inter', sans-serif;
-    margin: 0;
-    overflow: hidden; 
-    height: 100dvh; /* Uses dynamic viewport height for mobile */
-    width: 100vw;
-  }
-  
-  .font-display { font-family: 'Space Grotesk', sans-serif; }
-  .font-mono { font-family: 'IBM Plex Mono', monospace; }
-
-  .btn-primary {
-    background: #FFFFFF;
-    color: var(--brand-blue);
-    transition: transform .15s ease, opacity .2s ease;
-  }
-  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-
-  .btn-next-arrow {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    cursor: pointer;
-    margin: 2rem auto 0 auto;
-    flex-shrink: 0;
-  }
-  .btn-next-arrow:hover {
-    background: white;
-    color: var(--brand-blue);
-    transform: translateY(2px);
-  }
-
-  .eyebrow {
-    font-family: 'IBM Plex Mono', monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    font-size: .75rem;
-    color: var(--brand-accent);
-  }
-
-  /* ---- FLUID STORY ARCHITECTURE ---- */
-  .story-container {
-    position: relative;
-    width: 100%;
-    height: 100dvh; 
-    overflow: hidden;
-  }
-
-  .slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(15px);
-    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* Safe flex centering: pseudo-elements below replace justify-content: center */
-    /* This prevents tall content from clipping at the top */
-    padding: 7rem 1.5rem 10rem 1.5rem; 
-    overflow-y: auto; 
-  }
-  
-  .slide::before,
-  .slide::after {
-    content: "";
-    margin: auto;
-  }
-
-  .slide.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    z-index: 10;
-  }
-
-  /* Cinematic Fade Out (in-place dissolve) */
-  .slide.fade-out {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(0) scale(0.98);
-  }
-
-  /* ---- TYPEWRITER EFFECT ---- */
-  .typewriter-container {
-    display: inline-block;
-    max-width: 0; /* Start hidden */
-    overflow: hidden;
-    white-space: nowrap;
-    border-right: 4px solid white; /* The blinking cursor */
-    animation: 
-      type 1.5s steps(30, end) 0.5s forwards, 
-      blink 0.8s step-end infinite;
-    vertical-align: bottom;
-    padding-right: 4px;
-  }
-
-  @keyframes type {
-    to { max-width: 100%; }
-  }
-  @keyframes blink {
-    from, to { border-color: transparent; }
-    50% { border-color: white; }
-  }
-
-  /* ---- Inner Elements & Cards ---- */
-  .content-card {
-    background: #FFFFFF;
-    color: var(--ink);
-    border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    flex-shrink: 0;
-  }
-  
-  .doc-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
-  .doc-card .doc-head { font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .05em; color: #6B7280; }
-  .doc-line { height: 9px; border-radius: 3px; background: #E9EBEE; }
-  .doc-line.hit { background: var(--verify-bg); outline: 1.5px solid var(--verify); outline-offset: 1px; }
-  
-  .stamp {
-    font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: .64rem; letter-spacing: .06em;
-    color: var(--verify); border: 1px solid var(--verify); background: var(--verify-bg);
-    border-radius: 999px; padding: 2px 9px; opacity: 0; transform: scale(.85);
-  }
-  .slide.active .stamp { animation: stampIn .4s ease forwards; animation-delay: 1.2s; }
-  @keyframes stampIn { to { opacity: 1; transform: scale(1); } }
-  
-  .trace-svg path { stroke-dasharray: 220; stroke-dashoffset: 220; }
-  .slide.active .trace-svg path { animation: draw 1.1s ease forwards; animation-delay: 0.3s; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-
-  /* ---- PERSISTENT FOOTER ---- */
-  .persistent-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: rgba(10, 25, 47, 0.95);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(255,255,255,0.1);
-    z-index: 50;
-  }
-  
-  .footer-tabs button {
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.2);
-    color: var(--brand-text);
-    border-radius: 999px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-  }
-  .footer-tabs button:hover, .footer-tabs button.active {
-    background: #FFFFFF;
-    color: var(--brand-blue);
-    border-color: #FFFFFF;
-  }
-</style>
+  </script>
 </head>
 <body>
-
-  <!-- Persistent Brand Header -->
-  <div class="fixed top-4 left-4 sm:top-6 sm:left-6 right-4 sm:right-6 z-50 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-    <div class="flex items-center gap-x-2 sm:gap-x-3 pointer-events-auto">
-      <!-- Click to Zoom Logo -->
-      <img src="Telomara.jpeg" alt="Telomara Logo" onclick="openLogoZoom()" class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl shadow-md object-cover cursor-zoom-in hover:opacity-90 transition-opacity" title="Click to zoom">
-      
-      <!-- Click to go to start text -->
-      <div class="hidden md:flex flex-col cursor-pointer hover:opacity-80 transition-opacity" onclick="goToSlide(0, true)" title="Restart Story">
-        <span class="text-xl sm:text-2xl font-display font-semibold tracking-tight text-white leading-none mt-1">Telomara</span>
-        <span class="text-[0.65rem] sm:text-[0.7rem] text-[var(--brand-accent)] font-mono tracking-widest uppercase mt-1.5">Intelligence. Secured.</span>
+  <!-- Datali-style puzzle-join intro that docks smoothly to top-left header -->
+  <div class="intro-stage" id="intro-stage" aria-hidden="true">
+    <div class="intro-lockup">
+      <div class="intro-puzzle">
+        <span class="puzzle-piece p1"></span>
+        <span class="puzzle-piece p2"></span>
+        <span class="puzzle-piece p3"></span>
+        <span class="puzzle-piece p4"></span>
       </div>
-
-      <!-- Explicit Go Home Button -->
-      <button onclick="goToSlide(0, true)" class="ml-1 flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/20 text-slate-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer shadow-sm" aria-label="Go Home" title="Go Home">
-        <i class="fa-solid fa-house text-xs sm:text-base"></i>
-      </button>
+      <div class="intro-wordmark">
+        <span class="intro-wordmark-name">Telomara</span>
+        <span class="intro-wordmark-tag">INTELLIGENCE. SECURED.</span>
+      </div>
     </div>
-
-    <!-- Vision, Mission, Product Scope Header Tabs -->
-    <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto overflow-x-auto max-w-full py-1">
-      <button onclick="goToSlide(6, true)" id="top-tab-6" class="text-[0.65rem] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 bg-white/5 text-slate-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer whitespace-nowrap">Vision</button>
-      <button onclick="goToSlide(7, true)" id="top-tab-7" class="text-[0.65rem] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 bg-white/5 text-slate-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer whitespace-nowrap">Mission</button>
-      <button onclick="goToSlide(8, true)" id="top-tab-8" class="text-[0.65rem] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/20 bg-white/5 text-slate-200 hover:text-white hover:bg-white/20 transition-all cursor-pointer whitespace-nowrap">Product Scope</button>
-    </div>
+    <button class="intro-skip" type="button" aria-label="Skip intro animation">Skip →</button>
   </div>
 
-  <div class="story-container">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- SLIDE 0: The Greeting -->
-    <div class="slide active" id="slide-0">
-      <div class="max-w-5xl mx-auto text-center flex justify-center w-full">
-        <!-- Typewriter Wrapper with CSS Clamp for mobile scaling -->
-        <div class="typewriter-container">
-          <h1 class="font-display font-semibold tracking-tight leading-tight" style="font-size: clamp(1.75rem, 6vw, 4.5rem);">
-            Hello! We are Telomara.
-          </h1>
-        </div>
-      </div>
-    </div>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="index.html">
+        <img class="nav-logo" src="Telomara.jpeg" alt="Telomara logo" width="36" height="36">
+        <span class="nav-brand-copy">
+          <span class="nav-brand-name">Telomara</span>
+          <span class="nav-brand-tag">INTELLIGENCE. SECURED.</span>
+        </span>
+      </a>
 
-    <!-- SLIDE 1: The Product Reveal -->
-    <div class="slide" id="slide-1">
-      <div class="max-w-4xl mx-auto text-center w-full flex-shrink-0">
-        <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-tight">
-          We bring to you our first product, which is an AI-powered Augmented Review Assistant for Life Sciences.
-        </h1>
-        <button class="btn-next-arrow" onclick="goToSlide(2, true)" aria-label="Next slide">
-          <i class="fa-solid fa-arrow-down"></i>
-        </button>
-      </div>
-    </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" aria-current="page">Home</a>
 
-    <!-- SLIDE 2: The Bottleneck -->
-    <div class="slide" id="slide-2">
-      <div class="max-w-6xl mx-auto w-full flex-shrink-0">
-        <div class="text-center mb-8 sm:mb-10">
-          <span class="eyebrow">The Bottleneck</span>
-          <h2 class="font-display text-2xl sm:text-4xl md:text-5xl font-semibold mt-3 tracking-tight">
-            Verification doesn't scale with headcount — it scales with fatigue.
-          </h2>
-        </div>
-        <div class="grid md:grid-cols-3 gap-4 sm:gap-6">
-          <div class="content-card p-6 sm:p-8 text-center sm:text-left">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4 sm:mb-5 mx-auto sm:mx-0" style="background:var(--verify-bg)">
-              <i class="fa-solid fa-layer-group" style="color:var(--verify)"></i>
+        <div class="nav-item-dropdown">
+          <button class="nav-dropdown-trigger" id="products-dropdown-btn" type="button" aria-expanded="false" aria-controls="products-dropdown-menu">
+            Products <span class="nav-caret" aria-hidden="true"></span>
+          </button>
+          <div class="nav-dropdown-menu" id="products-dropdown-menu" hidden>
+            <div class="nav-dropdown-group">
+              <span class="nav-dropdown-label">B2B Life Sciences QA</span>
+              <a class="nav-dropdown-link" href="augmented-review.html">
+                <span class="nav-dropdown-title">Augmented Review Assistant <span class="nav-dropdown-badge">Flagship</span></span>
+                <span class="nav-dropdown-desc">On-premise deterministic GMP pre-review software &amp; 4-week pilot.</span>
+              </a>
+              <a class="nav-dropdown-link" href="schedule-m-review.html">
+                <span class="nav-dropdown-title">Revised Schedule M Gap Review <span class="nav-dropdown-badge">India</span></span>
+                <span class="nav-dropdown-desc">Fixed-scope documentation gap review for SOPs, CAPA, Deviation &amp; OOS logs.</span>
+              </a>
             </div>
-            <h4 class="font-display font-semibold text-lg sm:text-xl mb-2">Volume outpaces reviewers</h4>
-            <p class="text-xs sm:text-sm" style="color:var(--ink-soft)">Batch records and qualification packets arrive faster than any QA team can read them line by line.</p>
-          </div>
-          <div class="content-card p-6 sm:p-8 text-center sm:text-left">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4 sm:mb-5 mx-auto sm:mx-0" style="background:var(--verify-bg)">
-              <i class="fa-solid fa-magnifying-glass" style="color:var(--verify)"></i>
+            <div class="nav-dropdown-group">
+              <span class="nav-dropdown-label">Personal &amp; Family Health</span>
+              <a class="nav-dropdown-link" href="early-signs-app.html">
+                <span class="nav-dropdown-title">Early Signs <span class="nav-dropdown-badge">On-Device</span></span>
+                <span class="nav-dropdown-desc">Offline educational milestone-awareness app for parents &amp; caregivers.</span>
+              </a>
+              <a class="nav-dropdown-link" href="telomaravault.html">
+                <span class="nav-dropdown-title">TelomaraVault <span class="nav-dropdown-badge amber">Prototype</span></span>
+                <span class="nav-dropdown-desc">Offline, PIN-encrypted personal &amp; family health report organizer.</span>
+              </a>
             </div>
-            <h4 class="font-display font-semibold text-lg sm:text-xl mb-2">Cross-referencing is manual</h4>
-            <p class="text-xs sm:text-sm" style="color:var(--ink-soft)">Every clause has to be matched against a regulation by hand, then matched again after revisions.</p>
-          </div>
-          <div class="content-card p-6 sm:p-8 text-center sm:text-left">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4 sm:mb-5 mx-auto sm:mx-0" style="background:var(--flag-bg)">
-              <i class="fa-solid fa-triangle-exclamation" style="color:var(--flag)"></i>
+            <div class="nav-dropdown-footer">
+              <a href="products.html">View all products overview →</a>
             </div>
-            <h4 class="font-display font-semibold text-lg sm:text-xl mb-2">Fatigue becomes risk</h4>
-            <p class="text-xs sm:text-sm" style="color:var(--ink-soft)">A missed inconsistency on page 40 of a batch record can mean a delayed release or a 483 observation.</p>
           </div>
         </div>
-        <button class="btn-next-arrow" onclick="goToSlide(3, true)" aria-label="Next slide">
-          <i class="fa-solid fa-arrow-down"></i>
-        </button>
-      </div>
-    </div>
 
-    <!-- SLIDE 3: The Solution (Trace Map) -->
-    <div class="slide" id="slide-3">
-      <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-2 gap-8 sm:gap-12 items-center flex-shrink-0">
-        <div class="text-center lg:text-left">
-          <span class="eyebrow">The Solution</span>
-          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold mt-3 tracking-tight leading-[1.05]">
-            Every record, checked against the rule that governs it.
-          </h2>
-          <p class="mt-4 sm:mt-6 text-base sm:text-lg leading-relaxed text-slate-300">
-            Telomara acts as an <strong>Augmented Review Assistant</strong>. It reads documents line by line, maps them to regulatory clauses (21 CFR, EU MDR, ISO), and flags gaps. 
-          </p>
-          <ul class="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-sm text-slate-200 inline-block text-left">
-            <li class="flex gap-x-3">
-              <i class="fa-solid fa-check mt-1 text-[var(--brand-accent)]"></i>
-              <span><strong class="font-semibold text-white">Runs on-premise.</strong> Nothing leaves your network.</span>
-            </li>
-            <li class="flex gap-x-3">
-              <i class="fa-solid fa-check mt-1 text-[var(--brand-accent)]"></i>
-              <span><strong class="font-semibold text-white">Traces every finding.</strong> No black-box AI scoring.</span>
-            </li>
-          </ul>
-        </div>
+        <a href="security.html">Security</a>
+        <a href="company.html">Company</a>
+        <a href="contact.html">Contact</a>
+      </nav>
 
-        <!-- Signature diagram -->
-        <div class="content-card p-4 sm:p-6 relative overflow-hidden text-left">
-          <div class="doc-head mb-3 flex justify-between font-mono text-[.68rem] text-slate-500 font-semibold tracking-wider">
-            <span>BATCH-RECORD · LOT 24118-B</span>
-            <span class="stamp" style="color:var(--flag); border-color:var(--flag); background:var(--flag-bg);"><i class="fa-solid fa-triangle-exclamation mr-1"></i>FLAGGED</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 sm:gap-5 relative">
-            <div class="doc-card p-3 sm:p-4 space-y-2.5 shadow-sm">
-              <div class="doc-head mb-1">Batch record, §4.2</div>
-              <div class="doc-line w-[92%]"></div>
-              <div class="doc-line w-[78%]"></div>
-              <div class="doc-line hit w-[85%]"></div>
-              <div class="doc-line w-[60%]"></div>
-              <div class="doc-line w-[70%]"></div>
-            </div>
-            <div class="doc-card p-3 sm:p-4 space-y-2.5 shadow-sm">
-              <div class="doc-head mb-1">21 CFR 211.188(b)(11)</div>
-              <div class="doc-line w-[80%]"></div>
-              <div class="doc-line hit w-[90%]"></div>
-              <div class="doc-line w-[65%]"></div>
-              <div class="doc-line w-[74%]"></div>
-              <div class="doc-line w-[55%]"></div>
-            </div>
-            <svg class="trace-svg absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 140" preserveAspectRatio="none">
-              <path d="M 130 55 C 160 55, 140 30, 170 30" fill="none" stroke="var(--verify)" stroke-width="1.6"></path>
-            </svg>
-          </div>
-        </div>
-      </div>
-      <button class="btn-next-arrow" onclick="goToSlide(4, true)" aria-label="Next slide">
-        <i class="fa-solid fa-arrow-down"></i>
+      <a class="btn btn-primary nav-cta" href="https://sandbox.telomara.com" target="_blank" rel="noopener noreferrer">Try Sandbox →</a>
+
+      <button class="nav-toggle" type="button" aria-controls="nav-drawer" aria-expanded="false" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
       </button>
     </div>
 
-    <!-- SLIDE 4: The Team -->
-    <div class="slide" id="slide-4">
-      <div class="max-w-5xl mx-auto w-full flex-shrink-0">
-        <div class="mb-8 sm:mb-10 text-center">
-          <span class="eyebrow">The Founders</span>
-          <h2 class="font-display text-3xl sm:text-4xl font-semibold mt-2 sm:mt-3 tracking-tight text-white">Connecting scientific research, digital QMS, and business ops.</h2>
+    <div class="nav-drawer" id="nav-drawer" hidden>
+      <nav class="nav-drawer-links" aria-label="Mobile">
+        <a href="index.html" aria-current="page">Home</a>
+        <button class="drawer-dropdown-toggle" id="mobile-products-btn" type="button" aria-expanded="false" aria-controls="mobile-products-submenu">
+          Products <span class="nav-caret" aria-hidden="true"></span>
+        </button>
+        <div class="drawer-submenu" id="mobile-products-submenu" hidden>
+          <span class="drawer-submenu-label">B2B Life Sciences QA</span>
+          <a href="augmented-review.html">Augmented Review Assistant</a>
+          <a href="schedule-m-review.html">Revised Schedule M Gap Review</a>
+          <span class="drawer-submenu-label">Personal &amp; Family Health</span>
+          <a href="early-signs-app.html">Early Signs</a>
+          <a href="telomaravault.html">TelomaraVault</a>
+          <a href="products.html">All Products Overview →</a>
         </div>
+        <a href="security.html">Security</a>
+        <a href="company.html">Company</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn btn-primary" href="https://sandbox.telomara.com" target="_blank" rel="noopener noreferrer">Try Sandbox →</a>
+      </nav>
+    </div>
+  </header>
 
-        <div class="grid md:grid-cols-2 gap-6 sm:gap-8 text-center sm:text-left">
-          <!-- Abhinoy -->
-          <div class="content-card p-6 sm:p-8 flex flex-col items-center sm:items-start">
-            <img src="Abhinoy%20kishore_2.png" alt="Dr. Abhinoy Kishore" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover object-top border-4 border-slate-100 mb-4 shadow-sm">
-            <h3 class="font-display text-xl sm:text-2xl font-bold mb-1">Dr. Abhinoy Kishore, Ph.D.</h3>
-            <p class="text-[0.65rem] sm:text-xs font-semibold mb-3 sm:mb-4 uppercase tracking-wider font-mono text-[var(--steel)]">Co-Founder &amp; Chief Scientist</p>
-            <p class="text-xs sm:text-sm leading-relaxed text-[var(--ink-soft)]">
-              Dr. Abhinoy Kishore began his journey exploring the intricate depths of neuro-virology and nanobiotechnology. After more than eight years of rigorous research at institutions like IISc and INST, he realized that strict scientific logic could be mapped directly into computational models. At Telomara, he ensures our AI inherently understands the strict realities of life sciences, grounding our technology in true scientific discipline.
-            </p>
-          </div>
+  <main id="main">
+    <section class="hero hero-welcome">
+      <div class="wrap hero-welcome-inner">
+        <a class="hero-pill" href="https://sandbox.telomara.com" target="_blank" rel="noopener noreferrer">
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          <span>Live: 4-Scenario GMP Sandbox — Try Without Signup →</span>
+        </a>
+        <h1>Catch batch record, SOP, and CAPA gaps before your audit does.</h1>
+        <p class="lead">Telomara pre-reviews GMP documents line by line against Revised Schedule M, CDSCO, WHO-GMP, 21 CFR 211, EU GMP, and EU MDR clauses. Runs 100% on-premise with zero cloud uploads. Humans retain full GxP authority.</p>
+        <div class="btn-row">
+          <a class="btn btn-sky" href="https://sandbox.telomara.com" target="_blank" rel="noopener noreferrer">Try Interactive Sandbox — No Signup</a>
+          <a class="btn btn-ghost-light" href="contact.html?type=schedule-m">Request a Schedule M Gap Review</a>
+        </div>
+        <p class="hero-trust">Built by life sciences QA &amp; scientific practitioners · 100% Air-Gapped / On-Premise · Deterministic Rule Engine</p>
+      </div>
+    </section>
 
-          <!-- Pooja -->
-          <div class="content-card p-6 sm:p-8 flex flex-col items-center sm:items-start">
-            <img src="Pooja%20Chowdhury.png.jpg" alt="Pooja Chowdhury" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover object-top border-4 border-slate-100 mb-4 shadow-sm">
-            <h3 class="font-display text-xl sm:text-2xl font-bold mb-1">Pooja Chowdhury, M.Sc.</h3>
-            <p class="text-[0.65rem] sm:text-xs font-semibold mb-3 sm:mb-4 uppercase tracking-wider font-mono text-[var(--steel)]">Co-Founder &amp; Quality Ops Lead</p>
-            <p class="text-xs sm:text-sm leading-relaxed text-[var(--ink-soft)]">
-              Pooja Chowdhury spent over nine years inside the digital QMS environments of leaders like Alcon, Novartis, and Philips, seeing firsthand how compliance fatigue slows down medical innovation. Combining her life sciences background with a deep passion for NLP and AI implementations, she bridges the gap between complex code and everyday quality operations. She translates Telomara's raw algorithms into practical, intuitive workflows that QA teams can actually trust.
-            </p>
-          </div>
+    <section class="band-light" id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Choose a path</p>
+          <h2>What Brings You Here?</h2>
+        </div>
+        <div class="grid-3">
+          <a class="card" href="schedule-m-review.html">
+            <p class="eyebrow">INDIA · START HERE</p>
+            <h3>Preparing for Revised Schedule M, CDSCO, or WHO-GMP?</h3>
+            <p>Start with a fixed-scope documentation gap review on digitized SOPs, CAPA, Deviation, and OOS logs powered by Telomara's offline engine.</p>
+            <span class="card-more">View Schedule M review →</span>
+          </a>
+          <a class="card" href="augmented-review.html">
+            <p class="eyebrow">US / EU EXPORT</p>
+            <h3>Facing 21 CFR 211, EU GMP, or EU MDR review fatigue?</h3>
+            <p>Explore our on-premise Augmented Review Assistant and run a 4-week pilot inside your own environment on a defined document set.</p>
+            <span class="card-more">Explore Augmented Review →</span>
+          </a>
+          <a class="card" href="https://sandbox.telomara.com" target="_blank" rel="noopener noreferrer">
+            <p class="eyebrow">LIVE PROOF</p>
+            <h3>Want to see how findings look in 2 minutes?</h3>
+            <p>Test four synthetic GMP review scenarios live in our browser sandbox with no signup.</p>
+            <span class="card-more">Open the sandbox →</span>
+          </a>
         </div>
       </div>
-      <button class="btn-next-arrow" onclick="goToSlide(5, true)" aria-label="Next slide">
-        <i class="fa-solid fa-arrow-down"></i>
-      </button>
-    </div>
+    </section>
 
-    <!-- SLIDE 5: Contact / Demo -->
-    <div class="slide" id="slide-5">
-      <div class="max-w-4xl mx-auto w-full grid md:grid-cols-2 gap-8 sm:gap-12 items-center flex-shrink-0">
-        <div class="text-center md:text-left">
-          <span class="eyebrow">Get Started</span>
-          <h2 class="font-display text-3xl sm:text-4xl font-semibold mt-2 sm:mt-3 tracking-tight">Request a demo</h2>
-          <p class="mt-3 sm:mt-4 text-sm sm:text-base text-slate-300">
-            Bring a real batch record or SOP. We'll run it through Telomara during the call so you see the mapping happen on your own document.
-          </p>
-          <div class="mt-6 sm:mt-8 space-y-3 sm:space-y-4 text-xs sm:text-sm text-slate-200 inline-block text-left">
-            <div class="flex items-center gap-x-3"><i class="fa-solid fa-clock text-[var(--brand-accent)]"></i> 30-minute walkthrough</div>
-            <div class="flex items-center gap-x-3"><i class="fa-solid fa-lock text-[var(--brand-accent)]"></i> Your document never leaves your environment</div>
-          </div>
+    <section class="band-white" id="trace">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Clause trace</p>
+          <h2>Every entry traced to the clause that governs it.</h2>
+          <p>A qualified reviewer still accepts or rejects every finding. The example below is illustrative and uses a synthetic GMP document.</p>
         </div>
 
-        <form action="https://formspree.io/f/xgawkzej" method="POST" class="content-card p-6 sm:p-8 space-y-4 text-left">
-          <div>
-            <label class="text-xs sm:text-sm font-medium block mb-1 text-[var(--ink)]" for="name">Full name</label>
-            <input id="name" name="Full_Name" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]" required>
-          </div>
-          <div>
-            <label class="text-xs sm:text-sm font-medium block mb-1 text-[var(--ink)]" for="email">Work email</label>
-            <input id="email" name="Email" type="email" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]" required>
-          </div>
-          <div>
-            <label class="text-xs sm:text-sm font-medium block mb-1 text-[var(--ink)]" for="company">Company</label>
-            <input id="company" name="Company" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]" required>
-          </div>
-          <div>
-            <label class="text-xs sm:text-sm font-medium block mb-1 text-[var(--ink)]" for="notes">What would you like us to look at?</label>
-            <textarea id="notes" name="Notes" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]" placeholder="e.g. batch records against 21 CFR"></textarea>
-          </div>
-          
-          <div class="flex items-start gap-2 mt-2">
-            <input type="checkbox" id="consent" name="Consent" required class="mt-0.5 w-4 h-4 cursor-pointer accent-[var(--brand-accent)] border-slate-300 rounded">
-            <label for="consent" class="text-[0.65rem] sm:text-xs text-[var(--ink-soft)] leading-snug cursor-pointer">
-              I consent to Telomara processing my data to contact me regarding this demo request. I have read the <a href="#" class="underline hover:text-[var(--brand-blue)]">Privacy Policy</a>.
-            </label>
+        <article class="card card-plain">
+          <div class="clause-trace-head">
+            <span class="clause-tag">Illustrative · Synthetic deviation / batch record</span>
+            <span class="status-label status-flag">Flagged</span>
           </div>
 
-          <button type="submit" class="btn-primary w-full py-2.5 sm:py-3 text-sm sm:text-base rounded-lg font-semibold mt-2">Send Request</button>
+          <div class="clause-flow">
+            <div class="clause-pane">
+              <p class="clause-tag">Document entry</p>
+              <h3>Deviation / Batch Record · §4.2</h3>
+              <p class="clause-copy"><strong>Page 4, §4.2.</strong> QA disposition sign-off is missing. The CAPA effectiveness check is not linked to the originating deviation.</p>
+              <div class="clause-line"></div>
+              <div class="clause-line flagged"></div>
+              <div class="clause-line"></div>
+            </div>
+            <div class="clause-pane">
+              <p class="clause-tag">Governing clause</p>
+              <h3>Revised Schedule M / 21 CFR 211.188 / ISO 13485</h3>
+              <p class="clause-copy">Batch production and control records must show complete execution and QA disposition. CAPA follow-up must remain traceable to the source deviation.</p>
+              <div class="clause-line hit"></div>
+              <div class="clause-line"></div>
+              <div class="clause-line"></div>
+            </div>
+            <div class="clause-pane">
+              <p class="clause-tag">Flagged output</p>
+              <h3>Needs QA review</h3>
+              <p><span class="status-label status-flag">Flagged</span></p>
+              <p class="clause-copy">Citation: synthetic deviation record, page 4, §4.2 — missing QA disposition sign-off; unlinked CAPA effectiveness check. Mapped to Revised Schedule M, 21 CFR 211.188, and ISO 13485.</p>
+              <div class="reviewer-row" aria-label="Illustrative reviewer actions">
+                <span class="reviewer-chip">Human Reviewer: Accept</span>
+                <span class="reviewer-chip">Reject</span>
+              </div>
+              <p class="audit-note">Decision logged to SHA-256 audit trail · Illustrative</p>
+            </div>
+          </div>
+
+          <div class="clause-trace-foot">
+            <span class="clause-tag">Assistive review only · Humans retain GxP authority</span>
+            <span class="clause-tag">Not a release decision</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band-light" id="engage">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Engagement</p>
+          <h2>Two Ways to Start</h2>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <p class="eyebrow">Service-first</p>
+            <h3>Revised Schedule M Gap Review (Service-First)</h3>
+            <p>Fixed-scope audit-readiness review for Indian pharma and MedTech sites covering digitized SOPs and CAPA/Deviation/OOS logs. Deliverable: clause-mapped findings report for QA closure.</p>
+            <p class="price-note">Pricing on inquiry.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="schedule-m-review.html">Explore Schedule M Review</a>
+            </div>
+          </article>
+          <article class="card">
+            <p class="eyebrow">Software pilot</p>
+            <h3>4-Week On-Premise Pilot (Software)</h3>
+            <p>Installed locally inside your environment for a defined document set with zero internet egress. Deliverable: line-by-line findings report and reviewer walkthrough.</p>
+            <p class="price-note">Pricing on inquiry.</p>
+            <div class="card-actions">
+              <a class="btn btn-secondary" href="augmented-review.html#pilot">Explore 4-Week Pilot</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-band" id="trust">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Trust &amp; security</p>
+          <h2>Built for regulated review, not cloud upload.</h2>
+        </div>
+        <div class="trust-grid cols-4">
+          <div class="trust-item">
+            <p class="eyebrow">01</p>
+            <strong>Zero Cloud Egress</strong>
+            <p>Documents stay inside your environment. The pilot runs on-premise with no internet upload path.</p>
+          </div>
+          <div class="trust-item">
+            <p class="eyebrow">02</p>
+            <strong>Deterministic Logic (Not Black-Box GenAI)</strong>
+            <p>Findings follow a rule engine and cite the governing clause. Reviewers can inspect why a flag appeared.</p>
+          </div>
+          <div class="trust-item">
+            <p class="eyebrow">03</p>
+            <strong>Assistive Only (Human Decides)</strong>
+            <p>Telomara flags and traces. Qualified QA retains GxP authority to accept, reject, or close each finding.</p>
+          </div>
+          <div class="trust-item">
+            <p class="eyebrow">04</p>
+            <strong>SHA-256 Audit Trail</strong>
+            <p>Reviewer decisions are written to a SHA-256 audit trail so the review history stays reconstructable.</p>
+          </div>
+        </div>
+        <a class="trust-link" href="security.html">Read our full Security &amp; Compliance Architecture →</a>
+      </div>
+    </section>
+
+    <section class="band-light" id="demo">
+      <div class="wrap form-layout">
+        <div>
+          <p class="eyebrow">Request a walkthrough</p>
+          <h2>See It on a Document Like Yours</h2>
+          <p class="lead">In 30 minutes we'll walk through Telomara on our synthetic GMP set, or on a redacted SOP template you choose. Never upload unredacted production records.</p>
+          <p class="muted">Prefer email? Write to <a href="mailto:founders@telomara.com">founders@telomara.com</a>.</p>
+        </div>
+
+        <form class="form-card" action="https://formspree.io/f/xgawkzej" method="POST">
+          <div class="form-grid two">
+            <div class="form-field">
+              <label for="full-name">Full Name</label>
+              <input id="full-name" name="Full Name" type="text" autocomplete="name" required>
+            </div>
+            <div class="form-field">
+              <label for="work-email">Work Email</label>
+              <input id="work-email" name="Work Email" type="email" autocomplete="email" required>
+            </div>
+            <div class="form-field">
+              <label for="company">Company</label>
+              <input id="company" name="Company" type="text" autocomplete="organization" required>
+            </div>
+            <div class="form-field">
+              <label for="role">Role</label>
+              <input id="role" name="Role" type="text" autocomplete="organization-title" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="inquiry-type">Inquiry Type</label>
+              <select id="inquiry-type" name="Inquiry Type" required>
+                <option value="">Select an inquiry type</option>
+                <option value="Revised Schedule M Gap Review">Revised Schedule M Gap Review</option>
+                <option value="4-Week On-Premise Pilot">4-Week On-Premise Pilot</option>
+                <option value="Sandbox / General Demo">Sandbox / General Demo</option>
+                <option value="QA Consultancy Partnership">QA Consultancy Partnership</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="notes">Notes</label>
+              <textarea id="notes" name="Notes" rows="4" placeholder="Document types, site location, or the walkthrough you want."></textarea>
+            </div>
+            <div class="form-check">
+              <input id="consent" name="Consent" type="checkbox" value="yes" required>
+              <label for="consent">I agree to the <a href="privacy.html">Privacy Policy</a> and consent to Telomara using these details to respond to this inquiry.</label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Request the walkthrough</button>
+            </div>
+          </div>
         </form>
       </div>
-    </div>
+    </section>
+  </main>
 
-    <!-- SLIDE 6: Vision (Company Blue BG, White Orbit Card) -->
-    <div class="slide" id="slide-6">
-      <div class="max-w-6xl mx-auto w-full flex-shrink-0 grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
-        <div class="text-left">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-6 h-px bg-[var(--brand-accent)]"></div>
-            <span class="eyebrow !mb-0">Vision</span>
-          </div>
-          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-semibold mt-2 mb-6 text-white tracking-tight leading-[1.1]">
-            One discipline, mapped across every domain that needs it.
-          </h2>
-          <p class="text-base sm:text-lg leading-relaxed text-slate-300">
-            We believe rigor doesn't have to stay in the lab. The same standard of evidence that governs a batch record can govern a diagnosis, a power grid, or a city plan — if the AI reasoning it every step of the way is built to be checked, not just trusted.
-          </p>
-        </div>
-        
-        <!-- Orbit Diagram in White Content Card -->
-        <div class="content-card p-6 sm:p-10 flex flex-col items-center justify-center">
-          <svg width="360" height="340" viewBox="0 0 360 340" fill="none" xmlns="http://www.w3.org/2000/svg" class="max-w-full h-auto">
-            <!-- Rings -->
-            <circle cx="180" cy="168" r="120" stroke="#DAD6CC" stroke-width="1" stroke-dasharray="2 6"/>
-            <circle cx="180" cy="168" r="78" stroke="#DAD6CC" stroke-width="1" stroke-dasharray="2 6"/>
-            <!-- Center Core -->
-            <circle cx="180" cy="168" r="40" fill="#0E1B2C"/>
-            <text x="180" y="163" text-anchor="middle" fill="#FAFAF8" font-family="'IBM Plex Mono', monospace" font-size="9" letter-spacing="0.5" font-weight="600">TELOMARA</text>
-            <text x="180" y="176" text-anchor="middle" fill="#E39B3C" font-family="'IBM Plex Mono', monospace" font-size="9" letter-spacing="0.5" font-weight="600">CORE</text>
-            <!-- Inner ring nodes -->
-            <g font-family="'Inter', sans-serif" font-size="10.5" fill="#0E1B2C">
-              <circle cx="180" cy="90" r="5" fill="#2D5FDF"/>
-              <text x="180" y="76" text-anchor="middle" font-weight="500">Health</text>
-              <circle cx="248" cy="130" r="5" fill="#2D5FDF"/>
-              <text x="286" y="127" text-anchor="middle" font-weight="500">Wellness</text>
-              <circle cx="248" cy="206" r="5" fill="#2D5FDF"/>
-              <text x="292" y="222" text-anchor="middle" font-weight="500">Disease</text>
-              <circle cx="112" cy="130" r="5" fill="#2D5FDF"/>
-              <text x="74" y="127" text-anchor="middle" font-weight="500">Nanotech</text>
-            </g>
-            <!-- Outer ring nodes -->
-            <g font-family="'Inter', sans-serif" font-size="10.5" fill="#0E1B2C">
-              <circle cx="180" cy="48" r="5" fill="#E39B3C"/>
-              <text x="180" y="34" text-anchor="middle" font-weight="500">Green Energy</text>
-              <circle cx="112" cy="206" r="5" fill="#E39B3C"/>
-              <text x="70" y="222" text-anchor="middle" font-weight="500">Industrial</text>
-              <circle cx="180" cy="288" r="5" fill="#E39B3C"/>
-              <text x="180" y="306" text-anchor="middle" font-weight="500">Smart Cities</text>
-            </g>
-            <!-- Connecting lines -->
-            <g stroke="#B9C3D8" stroke-width="1">
-              <line x1="180" y1="128" x2="180" y2="95"/>
-              <line x1="214" y1="150" x2="243" y2="132"/>
-              <line x1="214" y1="188" x2="243" y2="204"/>
-              <line x1="146" y1="150" x2="117" y2="132"/>
-              <line x1="180" y1="90" x2="180" y2="53"/>
-              <line x1="248" y1="206" x2="180" y2="285"/>
-              <line x1="112" y1="206" x2="180" y2="285"/>
-            </g>
-          </svg>
-          <div class="font-mono text-[10px] tracking-widest uppercase font-semibold text-slate-500 mt-4">SEVEN DOMAINS · ONE SCIENTIFIC CORE</div>
-        </div>
-      </div>
-      <button class="btn-next-arrow" onclick="goToSlide(7, true)" aria-label="Next slide">
-        <i class="fa-solid fa-arrow-down"></i>
-      </button>
-    </div>
-
-    <!-- SLIDE 7: Mission (Company Blue BG, White Cards) -->
-    <div class="slide" id="slide-7">
-      <div class="max-w-6xl mx-auto w-full flex-shrink-0">
-        <div class="text-left mb-8">
-          <span class="eyebrow">Mission</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-semibold mt-2 mb-4 text-white tracking-tight">How we build, stated as plainly as we'd want it audited.</h2>
-          <p class="text-sm sm:text-base leading-relaxed text-slate-300 max-w-3xl">
-            Our team's roots are in bench science and regulated quality systems. We hold applied AI to the same standard — evidence, traceability, and a human who stays in charge of the decision.
-          </p>
-        </div>
-          
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div class="content-card p-6 border border-slate-200">
-             <div class="flex justify-between items-start mb-4">
-               <span class="font-mono text-xs font-bold text-white bg-[var(--ink)] px-2 py-1 rounded">01</span>
-               <span class="font-mono text-[10px] text-[var(--brand-accent)] font-semibold tracking-wider uppercase">Principle · Evidence</span>
-             </div>
-             <h3 class="font-display font-semibold text-[var(--ink)] text-lg mb-2">Ground every model in verifiable domain science</h3>
-             <p class="text-sm text-[var(--ink-soft)]">No generic automation dressed up as insight — every output traces back to a defensible scientific or regulatory basis.</p>
-          </div>
-          
-          <div class="content-card p-6 border border-slate-200">
-             <div class="flex justify-between items-start mb-4">
-               <span class="font-mono text-xs font-bold text-white bg-[var(--ink)] px-2 py-1 rounded">02</span>
-               <span class="font-mono text-[10px] text-[var(--brand-accent)] font-semibold tracking-wider uppercase">Principle · Authority</span>
-             </div>
-             <h3 class="font-display font-semibold text-[var(--ink)] text-lg mb-2">Keep the human in command of consequential decisions</h3>
-             <p class="text-sm text-[var(--ink-soft)]">Our tools flag, cross-reference, and surface — they don't approve, diagnose, or release on anyone's behalf.</p>
-          </div>
-          
-          <div class="content-card p-6 border border-slate-200">
-             <div class="flex justify-between items-start mb-4">
-               <span class="font-mono text-xs font-bold text-white bg-[var(--ink)] px-2 py-1 rounded">03</span>
-               <span class="font-mono text-[10px] text-[var(--brand-accent)] font-semibold tracking-wider uppercase">Principle · Trust</span>
-             </div>
-             <h3 class="font-display font-semibold text-[var(--ink)] text-lg mb-2">Design for trust before scale</h3>
-             <p class="text-sm text-[var(--ink-soft)]">Transparent reasoning, auditable outputs, and on-premise deployment wherever the domain demands data stay put.</p>
-          </div>
-          
-          <div class="content-card p-6 border border-slate-200">
-             <div class="flex justify-between items-start mb-4">
-               <span class="font-mono text-xs font-bold text-white bg-[var(--ink)] px-2 py-1 rounded">04</span>
-               <span class="font-mono text-[10px] text-[var(--brand-accent)] font-semibold tracking-wider uppercase">Principle · Applied</span>
-             </div>
-             <h3 class="font-display font-semibold text-[var(--ink)] text-lg mb-2">Move from the bench to the workflow</h3>
-             <p class="text-sm text-[var(--ink-soft)]">Research-grade thinking, packaged so a reviewer, clinician, or planner can use it without a PhD to interpret it.</p>
-          </div>
-        </div>
-        
-        <button class="btn-next-arrow" onclick="goToSlide(8, true)" aria-label="Next slide">
-          <i class="fa-solid fa-arrow-down"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- SLIDE 8: Product Scope (Company Blue BG, White Cards) -->
-    <div class="slide" id="slide-8">
-      <div class="max-w-6xl mx-auto w-full flex-shrink-0">
-        <div class="text-left mb-8">
-          <span class="eyebrow">Product Scope</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-semibold mt-2 mb-4 text-white tracking-tight">Seven domains, one platform.</h2>
-          <p class="text-sm sm:text-base leading-relaxed text-slate-300 max-w-3xl">
-            Our flagship product proves the approach in life sciences. Each additional domain applies the same core: read the data, map it to what governs it, flag what needs a human.
-          </p>
-        </div>
-          
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-          
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 4.5 7 4.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 4 0 6.5 4 4.5 8-2.5 4.15-9.5 8.5-9.5 8.5z"/><path d="M9 12h2l1-2 2 4 1-2h2"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">AI for Health</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Augmented review and decision-support for regulated healthcare and life-sciences workflows — our flagship, live today.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-emerald-700">Live · Flagship</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><path d="M12 3c0 6-4 7-4 12a4 4 0 0 0 8 0c0-5-4-6-4-12z"/><path d="M12 21v-6"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">Personal Wellness</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Nutrition, counselling, and mental-health support — personalized guidance that respects the sensitivity of the data behind it.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-[var(--brand-accent)]">In development</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">Disease Mitigation</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Earlier detection and response tools, grounded in our team's own virology and neuroscience research.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-[var(--brand-accent)]">In development</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">Green Energy</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Optimization for generation, storage, and distribution, supporting more efficient, sustainable infrastructure.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-slate-400">Roadmap</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">Industrial Systems</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Applied AI for process monitoring and quality assurance, built on the same rigor as regulated environments.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-slate-400">Roadmap</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="19" cy="18" r="1.6"/><path d="M12 12L5 6M12 12l7-6M12 12l-7 6M12 12l7 6"/></svg>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-2">Nanotechnology</h3>
-            <p class="text-sm text-[var(--ink-soft)] flex-grow mb-6 leading-relaxed">Computational and AI-assisted nanomaterial design, connecting our founders' own nanobiotechnology research to applied tools.</p>
-            <div class="mt-auto font-mono text-[10px] tracking-widest uppercase font-semibold text-slate-400">Roadmap</div>
-          </div>
-
-          <div class="content-card p-6 flex flex-col sm:flex-row sm:items-center gap-4 lg:col-span-3 border border-slate-200">
-            <div class="w-10 h-10 rounded-lg flex items-center text-[var(--ink)] flex-shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" stroke-width="1.6"><path d="M3 21V10l5-3 5 3v11M13 21V6l5-3v18M3 21h18"/></svg>
-            </div>
-            <div class="flex-grow">
-              <h3 class="font-display font-semibold text-lg text-[var(--ink)] mb-1">Smart City Planning</h3>
-              <p class="text-sm text-[var(--ink-soft)] m-0 leading-relaxed">Decision-support for urban infrastructure and resource planning — helping cities allocate resources more intelligently.</p>
-            </div>
-            <div class="font-mono text-[10px] tracking-widest uppercase font-semibold text-slate-400 flex-shrink-0">Roadmap</div>
-          </div>
-
-        </div>
-        <button class="btn-next-arrow" onclick="goToSlide(5, true)" aria-label="Request Demo">
-          <i class="fa-solid fa-arrow-down"></i>
-        </button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- PERSISTENT FOOTER (Mobile Optimized) -->
-  <footer class="persistent-footer p-3 sm:p-5 flex flex-col gap-2 sm:gap-3">
-    
-    <!-- Fast Track Navigation Tabs -->
-    <div class="footer-tabs flex flex-wrap gap-1.5 sm:gap-3 justify-center md:justify-start">
-      <button onclick="goToSlide(2, true)" id="tab-2" class="px-2 py-1 text-[0.65rem] sm:text-sm sm:px-4 sm:py-1.5">The Problem</button>
-      <button onclick="goToSlide(3, true)" id="tab-3" class="px-2 py-1 text-[0.65rem] sm:text-sm sm:px-4 sm:py-1.5">The Solution</button>
-      <button onclick="goToSlide(4, true)" id="tab-4" class="px-2 py-1 text-[0.65rem] sm:text-sm sm:px-4 sm:py-1.5">The Founders</button>
-      <button onclick="goToSlide(5, true)" id="tab-5" class="px-2 py-1 text-[0.65rem] sm:text-sm sm:px-4 sm:py-1.5">Request Demo</button>
-      <!-- New Sandbox Button -->
-      <a href="https://sandbox.telomara.com" target="_blank" class="px-2 py-1 text-[0.65rem] sm:text-sm sm:px-4 sm:py-1.5 bg-[#0284c7] hover:bg-[#0369a1] text-white border border-[#0284c7] rounded-full font-medium transition-all inline-flex items-center gap-2 ml-2 shadow-sm">
-        <i class="fa-solid fa-microscope text-xs"></i> <span>Launch Interactive Sandbox</span>
-      </a>
-    </div>
-
-    <!-- Legal & Contact Info -->
-    <div class="flex flex-col md:flex-row justify-between items-center md:items-end text-[0.6rem] sm:text-xs text-slate-400 gap-2 sm:gap-4 text-center md:text-left mt-1 sm:mt-2">
-      
-      <address class="not-italic leading-snug sm:leading-relaxed text-[0.55rem] sm:text-xs">
-        <span class="hidden sm:inline"><strong class="text-slate-300">Registered office:</strong> A.V.S. COMPOUND, EJIPURA, No.472/7, BALAJI ARCADE, Koramangala VI Bk, Bangalore- 560095, Karnataka, India.<br></span>
-        <strong class="text-slate-300">CIN:</strong> U62011KA2026PTC225539
-      </address>
-      
-      <div class="flex items-center gap-x-4 sm:gap-x-6 text-[0.65rem] sm:text-xs">
-        <a href="mailto:founders@telomara.com" class="hover:text-white transition">founders@telomara.com</a>
-        <a href="https://www.linkedin.com/company/telomara/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition inline-flex items-center gap-1.5">
-          <i class="fa-brands fa-linkedin text-sm"></i> <span class="hidden sm:inline">LinkedIn</span>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="footer-brand" href="index.html">
+          <img src="Telomara.jpeg" alt="Telomara logo" width="32" height="32">
+          <span>Telomara</span>
         </a>
+        <p class="footer-meta">On-premise regulatory and GMP document pre-review. Humans retain full GxP authority.</p>
       </div>
-      
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="products.html">Products</a>
+        <a href="security.html">Security</a>
+        <a href="company.html">Company</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="cookies.html">Cookie Policy</a>
+        <a href="mailto:founders@telomara.com">founders@telomara.com</a>
+        <a href="https://www.linkedin.com/company/telomara/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+      <div>
+        <p class="eyebrow">Registered office</p>
+        <address>
+          A.V.S. COMPOUND, EJIPURA, No.472/7, BALAJI ARCADE, Koramangala VI Bk, Bangalore- 560095, Karnataka, India.
+        </address>
+        <p class="footer-meta">CIN: U62011KA2026PTC225539</p>
+      </div>
+    </div>
+    <div class="wrap footer-legal">
+      © 2026 Telomara Private Limited. Assistive GMP document pre-review. Not a release or approval system.
     </div>
   </footer>
 
-  <!-- FULLSCREEN LOGO MODAL (Click to Zoom) -->
-  <div id="logo-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeLogoZoom()">
-    <button class="absolute top-6 right-6 text-white text-4xl hover:text-[var(--brand-accent)] transition-colors" aria-label="Close zoom">&times;</button>
-    <img src="Telomara.jpeg" alt="Telomara Logo Fullscreen" id="zoomed-logo-img" class="max-w-[90vw] max-h-[90vh] rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300 object-contain">
+  <div class="logo-modal" id="logo-modal" hidden aria-hidden="true" aria-labelledby="logo-modal-title">
+    <div class="logo-modal-dialog" role="document">
+      <button class="logo-modal-close" type="button" aria-label="Close logo view">×</button>
+      <p class="visually-hidden" id="logo-modal-title">Telomara logo</p>
+      <img src="Telomara.jpeg" alt="Telomara logo, enlarged">
+    </div>
   </div>
 
-  <!-- Scripts: Story Flow & Modal Logic -->
-  <script>
-    const slides = document.querySelectorAll('.slide');
-    const tabs = document.querySelectorAll('.footer-tabs button');
-    
-    const topTabs = {
-      6: document.getElementById('top-tab-6'),
-      7: document.getElementById('top-tab-7'),
-      8: document.getElementById('top-tab-8')
-    };
-
-    let currentIndex = 0;
-    
-    // Auto-advance logic for the VERY FIRST slide only
-    let slideTimeout = setTimeout(() => {
-      goToSlide(1);
-    }, 5000);
-
-    function goToSlide(index, userTriggered = false) {
-      if (index < 0 || index >= slides.length) return;
-      
-      // If the user clicks anything manually, cancel the initial 5-second timer
-      if (userTriggered) {
-        clearTimeout(slideTimeout);
-      }
-
-      // Transition classes
-      slides.forEach((slide, i) => {
-        if (i === index) {
-          slide.classList.remove('fade-out');
-          slide.classList.add('active');
-        } else {
-          slide.classList.remove('active');
-          if (i < index) {
-            slide.classList.add('fade-out'); // Gently fades out in place
-          } else {
-            slide.classList.remove('fade-out'); // Resets position for future slides
-          }
-        }
-      });
-
-      // Update Footer Tabs styling
-      tabs.forEach(tab => tab.classList.remove('active'));
-      const activeTab = document.getElementById(`tab-${index}`);
-      if (activeTab) activeTab.classList.add('active');
-
-      // Update Top Tabs styling
-      Object.values(topTabs).forEach(tab => {
-        if (tab) {
-          tab.classList.remove('bg-white', 'text-[var(--brand-blue)]');
-          tab.classList.add('bg-white/5', 'text-slate-200');
-        }
-      });
-      if (topTabs[index]) {
-        topTabs[index].classList.remove('bg-white/5', 'text-slate-200');
-        topTabs[index].classList.add('bg-white', 'text-[var(--brand-blue)]');
-      }
-
-      currentIndex = index;
-      
-      // Scroll the container back to the top automatically when switching slides
-      slides[index].scrollTop = 0;
-    }
-
-    // Initialize first slide
-    goToSlide(0);
-
-    // ---- LOGO ZOOM MODAL LOGIC ----
-    const logoModal = document.getElementById('logo-modal');
-    const zoomedLogo = document.getElementById('zoomed-logo-img');
-
-    function openLogoZoom() {
-      logoModal.classList.remove('hidden');
-      setTimeout(() => {
-        logoModal.classList.remove('opacity-0');
-        zoomedLogo.classList.remove('scale-95');
-        zoomedLogo.classList.add('scale-100');
-      }, 10);
-    }
-
-    function closeLogoZoom() {
-      logoModal.classList.add('opacity-0');
-      zoomedLogo.classList.remove('scale-100');
-      zoomedLogo.classList.add('scale-95');
-      setTimeout(() => {
-        logoModal.classList.add('hidden');
-      }, 300);
-    }
-  </script>
-
+  <script src="assets/main.js"></script>
 </body>
 </html>
