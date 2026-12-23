@@ -1,0 +1,74 @@
+# Telomara website — Cursor rules
+
+This repository is a 100% static, 6-page marketing site for www.telomara.com, hosted on GitHub Pages at ₹0 cost. Keep every change compatible with that constraint.
+
+## Stack (mandatory)
+
+- Pages are static HTML only.
+- Styles live in the self-hosted file `assets/styles.css`.
+- Behavior lives in lightweight vanilla JS in `assets/main.js`.
+- Google Fonts for Space Grotesk, Inter, and IBM Plex Mono are allowed. Load them from HTML; do not add a CSS framework.
+- NEVER add Tailwind CDN, React, Next.js, Vite, npm build steps, bundlers, or paid third-party widgets.
+- Do not introduce a package.json, node_modules, or any compile/transpile step.
+
+## Protected files (never modify or delete)
+
+- `CNAME` (must remain `www.telomara.com`)
+- Existing images:
+  - `Telomara.jpeg`
+  - `Pooja Chowdhury.png.jpg`
+  - `Abhinoy kishore_2.png`
+- Any existing files inside an `early-signs` folder (legal / product pages). Do not rewrite, restyle, or relocate them.
+
+If new images are added later, keep original filenames stable once they are referenced from HTML.
+
+## Forms and consent
+
+- Preserve the Formspree endpoint: `https://formspree.io/f/xgawkzej`
+- Contact and inquiry forms must POST to that endpoint.
+- Every consent checkbox must link to `privacy.html`.
+- Inquiry Type on `contact.html` must support query preselection: `?type=schedule-m`, `?type=pilot`, `?type=partner`.
+
+## Compliance claims (strictly truthful)
+
+Telomara is a deterministic assistive review tool. Copy, tables, and UI labels must stay within these bounds:
+
+- Humans retain GxP authority. Telomara flags and traces; it does not approve, release, or replace qualified review.
+- Pricing is on inquiry. Do not publish list prices, discounts, or “starting at” figures.
+- Do not fabricate pilot metrics, time-saved percentages, accuracy rates, customer counts, or case-study results.
+- Do not claim Clinical Study Reports (ICH E3) coverage.
+- Do not claim a premature IQ/OQ/PQ validation pack, certified 21 CFR Part 11 substitute, or fully validated automated release system.
+- Illustrative UI (clause traces, sample lot IDs, demo queues) must be labeled as illustrative.
+- On-premise / offline-ready pilot software is an acceptable positioning. Do not overstate validation or regulatory certification.
+
+## Design system
+
+- Visual aesthetic: calm, research-led editorial precision, with GrundMind-like layout rhythm (generous whitespace, numbered principles, hairline rules, restrained cards).
+- Palette:
+  - Deep Navy `#0A192F` — hero, trust callout bands, footer
+  - Light Editorial Canvas `#FAFAF8`
+  - Pure White cards `#FFFFFF`
+  - Primary Ink `#0E1B2C`
+  - Soft Ink `#374151`
+  - Hairline Borders `#DFE3E8`
+  - Accent Sky Blue `#38BDF8` on dark surfaces
+  - Accessible Deep Blue `#0369A1` / `#173582` on light surfaces
+  - Amber `#E39B3C`
+  - Verify Green `#2E8B57`
+  - Flag Orange `#B5551E`
+- Fonts: Space Grotesk (headings), Inter (body), IBM Plex Mono (eyebrows, clause tags, status labels).
+- Normal vertical scrolling. NEVER lock the page with `height: 100dvh; overflow: hidden` slide layouts.
+- Reuse the classes already defined in `assets/styles.css` for nav, bands, grids, principle rows, tables, clause trace, team cards, product strip, forms, logo modal, and footer.
+
+## Page and asset conventions
+
+- Shared chrome: sticky top nav with mobile drawer, consistent footer, logo click-to-zoom modal.
+- Headshot filenames contain spaces; HTML `src` values must URL-encode them (`Abhinoy%20kishore_2.png`, `Pooja%20Chowdhury.png.jpg`).
+- If a team headshot is missing, use the circular initials placeholder (`.team-initials`), never a stock photo.
+- Keep the site fast: no unused libraries, no autoplaying media, no tracking widgets.
+
+## Change discipline
+
+- Prefer editing HTML pages and the two asset files. Do not scatter one-off inline style systems that fight `assets/styles.css`.
+- Do not modify `index.html` unless the current task explicitly asks for it.
+- Do not commit unless the user asks.
